@@ -11,14 +11,13 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout concept: the view from above a job in progress. An overhead mowing photo opens the page,
-   an orange "cut line" (the colour of the crew's mower) wipes every image change, and the page
-   closes on a lawn being striped live. */
+/* Layout concept: footage first. Real job-site video carries the page; the copy is short and
+   plain, built around what a property manager checks before hiring a grounds crew. */
 :root{
   --bg:#f3f5ec; --surface:#ffffff; --fg:#12241a; --muted:#55655a; --line:#d3dbca;
-  --turf:#23702f; --accent:#f36f1c; --on-accent:#1a1006;
-  --lawn-a:#2f8a3c; --lawn-b:#216c2d; --lawn-rough:#1d5527; --on-lawn:#ffffff;
-  --scrim-1:rgba(6,26,12,.82); --scrim-2:rgba(6,26,12,.08); --chip:rgba(6,26,12,.78);
+  --turf:#23702f; --accent:#f36f1c; --on-accent:#1a1006; --no:#b4432c;
+  --lawn-a:#2f8a3c; --lawn-b:#216c2d; --lawn-rough:#1d5527; --on-dark:#ffffff;
+  --shade:rgba(6,26,12,.78); --shade-soft:rgba(6,26,12,.12);
   --display:"Big Shoulders Display","Arial Narrow","Helvetica Neue",Impact,sans-serif;
   --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -27,118 +26,163 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0c1a11; --surface:#13241a; --fg:#eaf0e4; --muted:#9db0a1; --line:#28392d;
-  --turf:#6cc067; --accent:#f97d2c; --on-accent:#1a1006;
+  --turf:#6cc067; --accent:#f97d2c; --no:#e2735a;
   --lawn-a:#2a7d37; --lawn-b:#1d6129; --lawn-rough:#184a21;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0c1a11; --surface:#13241a; --fg:#eaf0e4; --muted:#9db0a1; --line:#28392d;
-  --turf:#6cc067; --accent:#f97d2c; --on-accent:#1a1006;
+  --turf:#6cc067; --accent:#f97d2c; --no:#e2735a;
   --lawn-a:#2a7d37; --lawn-b:#1d6129; --lawn-rough:#184a21;
   color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
-h1,h2,h3,p,ul,ol,figure{margin:0}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0}
 ul,ol{padding:0;list-style:none}
 .wrap{max-width:var(--max);margin-inline:auto;padding-left:var(--gut-l);padding-right:var(--gut-r)}
 .tag{font:500 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase}
-h2{font:800 clamp(42px,6.6vw,84px)/.93 var(--display);text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
+h2{font:800 clamp(42px,6.4vw,82px)/.93 var(--display);text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .btn{display:inline-flex;align-items:center;gap:10px;font:600 16px/1 var(--body);padding:17px 24px;border-radius:999px;border:2px solid transparent;text-decoration:none;cursor:pointer;transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
 .btn-go{background:var(--accent);color:var(--on-accent)}
 .btn-go:hover{transform:translateY(-2px);box-shadow:0 10px 24px -10px var(--accent)}
 .btn-go svg{transition:transform .2s ease}
 .btn-go:hover svg{transform:translateX(5px)}
-.btn-line{border-color:var(--on-lawn);color:var(--on-lawn)}
-.btn-line:hover{background:rgba(255,255,255,.14)}
-.prog{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:4px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;z-index:20}
+.btn-line{border-color:currentColor;color:inherit}
+.btn-line:hover{background:rgba(255,255,255,.12)}
+video{display:block}
 
-/* ---------- hero ---------- */
-.hero{position:relative;background:var(--lawn-rough);color:var(--on-lawn);overflow:hidden;isolation:isolate}
-.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0% 50%;z-index:-2;transform-origin:70% 50%;animation:fly 26s ease-in-out infinite alternate}
-@keyframes fly{from{transform:scale(1.03)}to{transform:scale(1.12)}}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,var(--scrim-1) 0%,var(--scrim-1) 22%,var(--scrim-2) 68%),linear-gradient(180deg,var(--chip) 0,transparent 22%)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px}
+/* ---------- top bar + nav ---------- */
+.topbar{background:var(--fg);color:var(--bg);font-size:14px}
+.topbar .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding-block:9px}
+.topbar a{text-decoration:none;font-weight:600}
+.topbar a:hover{color:var(--accent)}
+.nav-shell{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);border-bottom:1px solid var(--line);transition:box-shadow .3s ease}
+.nav-shell.lift{box-shadow:0 8px 30px -18px rgba(0,0,0,.45)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--bg)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:800 22px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
-.brand small{display:block;font:500 10px/1 var(--mono);letter-spacing:.22em;margin-top:5px;opacity:.85}
+.brand small{display:block;font:500 10px/1 var(--mono);letter-spacing:.22em;margin-top:5px;color:var(--muted)}
 .brand svg{flex:none}
-.nav ul{display:flex;gap:28px;font-weight:500;font-size:15px}
+.nav ul{display:flex;gap:26px;font-weight:500;font-size:15px}
 .nav ul a{text-decoration:none;padding-block:6px;background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 2px no-repeat;transition:background-size .25s ease}
 .nav ul a:hover{background-size:100% 2px}
-.nav-end{display:flex;align-items:center;gap:20px}
-.nav-tel{font:700 20px/1 var(--display);letter-spacing:.05em;text-decoration:none;white-space:nowrap}
 .nav .btn{padding:12px 18px;font-size:14px}
-.hero-body{padding-block:clamp(44px,7vw,92px) clamp(72px,9vw,124px);display:grid;gap:26px;max-width:700px}
-.hero h1{font:900 clamp(64px,11vw,140px)/.84 var(--display);text-transform:uppercase;letter-spacing:-.005em}
-.hero h1 span{display:block;overflow:hidden;padding-bottom:.07em}
+
+/* ---------- hero ---------- */
+.hero{position:relative;color:var(--on-dark);background:var(--lawn-rough);overflow:hidden;isolation:isolate}
+.hero video,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,var(--shade) 0%,var(--shade) 25%,var(--shade-soft) 72%)}
+.hero-body{padding-block:clamp(56px,9vw,124px) clamp(56px,8vw,104px);display:grid;gap:24px;max-width:780px}
+.hero .tag{display:flex;align-items:center;gap:12px}
+.hero .tag::before{content:"";width:44px;height:3px;background:var(--accent);transform-origin:0 50%;animation:grow 1s .3s var(--ease) both}
+.hero h1{font:900 clamp(54px,8.2vw,112px)/.86 var(--display);text-transform:uppercase}
+.hero h1 span{display:block;overflow:hidden;padding-bottom:.06em}
 .hero h1 i{display:block;font-style:normal;animation:up 1s cubic-bezier(.2,.8,.2,1) both}
 .hero h1 span:nth-child(2) i{animation-delay:.12s}
 .hero h1 span:nth-child(3) i{animation-delay:.24s;color:var(--accent)}
-@keyframes up{from{transform:translateY(108%)}to{transform:none}}
-.hero .tag{display:flex;align-items:center;gap:12px}
-.hero .tag::before{content:"";width:44px;height:3px;background:var(--accent);transform-origin:0 50%;animation:grow 1s .3s var(--ease) both}
-@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
-.hero p.lede{font-size:clamp(18px,2vw,21px);line-height:1.5;max-width:50ch}
+.hero p.lede{font-size:clamp(18px,2vw,21px);line-height:1.5;max-width:48ch}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px}
-.badge{position:absolute;right:calc(var(--gut-r) + 3vw);bottom:54px;width:168px;height:168px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;text-decoration:none;transition:transform .3s ease}
-.badge:hover{transform:scale(1.08)}
-.badge svg.ring{position:absolute;inset:0;animation:spin 20s linear infinite}
-.badge text{font:700 15.5px var(--display);letter-spacing:.14em;text-transform:uppercase;fill:currentColor}
-@keyframes spin{to{transform:rotate(360deg)}}
+.proof{display:flex;flex-wrap:wrap;gap:10px 22px;padding-top:6px}
+.proof li{display:flex;align-items:center;gap:9px;font-weight:500;font-size:15px}
+.proof li::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.5L13 6.4' fill='none' stroke='%231a1006' stroke-width='2.2'/%3E%3C/svg%3E") center/18px no-repeat}
+@keyframes up{from{transform:translateY(108%)}to{transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
 
 /* ---------- marquee ---------- */
-.strip{background:var(--fg);color:var(--bg);overflow:hidden;padding-block:16px}
-.strip div{display:flex;gap:44px;width:max-content;animation:slide 40s linear infinite;font:700 24px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
-.strip span{display:flex;gap:44px;align-items:center}
-.strip span::after{content:"";width:10px;height:10px;background:var(--accent);transform:rotate(45deg)}
+.strip{background:var(--accent);color:var(--on-accent);overflow:hidden;padding-block:14px}
+.strip div{display:flex;gap:40px;width:max-content;animation:slide 42s linear infinite;font:800 23px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.strip span{display:flex;gap:40px;align-items:center}
+.strip span::after{content:"";width:9px;height:9px;background:var(--on-accent);transform:rotate(45deg)}
 @keyframes slide{to{transform:translateX(-50%)}}
 
 /* ---------- sections ---------- */
-section{padding-block:clamp(64px,9vw,128px)}
-.head{display:grid;gap:18px;margin-bottom:clamp(36px,5vw,64px)}
+section{padding-block:clamp(64px,9vw,124px)}
+.head{display:grid;gap:18px;margin-bottom:clamp(34px,5vw,60px)}
 .head .tag{color:var(--turf)}
 .head p{color:var(--muted);max-width:60ch;font-size:19px}
 
-/* image stack with the cut-line wipe */
-.stack{position:relative;overflow:hidden;border-radius:6px;background:var(--lawn-rough);max-width:100%}
-.stack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
-.stack img.was{opacity:1;z-index:1}
-.stack img.on{opacity:1;z-index:2;animation:wipe .85s var(--ease)}
+/* why: two lists */
+.why-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.why-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:clamp(22px,3vw,36px);display:grid;gap:18px;align-content:start}
+.why-card h3{font:800 32px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.ticks{display:grid;gap:12px}
+.ticks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start}
+.ticks li::before{content:"";width:20px;height:20px;margin-top:3px;border-radius:50%;background:var(--turf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.3l2.9 2.8L14.5 7' fill='none' stroke='white' stroke-width='2.3'/%3E%3C/svg%3E") center/20px no-repeat}
+.why-foot{margin-top:clamp(26px,4vw,44px);display:flex;flex-wrap:wrap;gap:8px 28px;font:800 clamp(26px,3.4vw,40px)/1.05 var(--display);text-transform:uppercase}
+.why-foot span:last-child{color:var(--turf)}
+
+/* comparison */
+.compare{background:var(--surface);border-block:1px solid var(--line)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:18px 20px;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}
+tr:last-child td{border-bottom:0}
+thead th{font:700 13px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--surface)}
+thead th.us{color:var(--fg);background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+td.us{background:color-mix(in srgb,var(--accent) 7%,transparent);font-weight:500}
+tbody th{font-weight:600;width:24%}
+.mk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-right:10px;vertical-align:-5px}
+.mk.yes{background:var(--turf)}
+.mk.no{background:transparent;border:2px solid var(--no)}
+.mk.yes::after{content:"";width:9px;height:5px;border:2.4px solid #fff;border-top:0;border-right:0;transform:translate(0,-1px) rotate(-45deg)}
+.mk.no::after{content:"";width:10px;height:2.4px;background:var(--no);box-shadow:0 0 0 0 var(--no)}
+td.low{color:var(--muted)}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:color-mix(in srgb,var(--turf) 6%,transparent)}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.badges li{font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1.5px solid var(--fg);border-radius:999px;padding:11px 15px}
+
+/* image/video stack with the cut-line wipe */
+.stack{position:relative;overflow:hidden;border-radius:8px;background:var(--lawn-rough);max-width:100%}
+.stack > img,.stack > video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.stack .was{opacity:1;z-index:1}
+.stack .on{opacity:1;z-index:2;animation:wipe .85s var(--ease)}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .stack.cut::after{content:"";position:absolute;top:0;bottom:0;left:0;width:5px;background:var(--accent);z-index:3;animation:cutline .85s var(--ease) both}
 @keyframes cutline{from{left:0;opacity:1}98%{opacity:1}to{left:100%;opacity:0}}
-.stack .tag{position:absolute;left:14px;bottom:14px;z-index:4;background:var(--chip);color:var(--on-lawn);padding:8px 11px;border-radius:3px}
+.stack .tag{position:absolute;left:14px;bottom:14px;z-index:4;background:var(--shade);color:var(--on-dark);padding:8px 11px;border-radius:3px}
 
-/* ---------- property types ---------- */
+/* property types */
 .prop-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:start}
 .prop-list{display:grid}
-.prop-list button{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;font:800 clamp(30px,3.6vw,48px)/1 var(--display);text-transform:uppercase;letter-spacing:.01em;padding:22px 0;background:none;border:0;border-top:1px solid var(--line);color:var(--muted);cursor:pointer;transition:color .25s ease,padding .35s var(--ease)}
+.prop-list button{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;font:800 clamp(30px,3.6vw,46px)/1 var(--display);text-transform:uppercase;letter-spacing:.01em;padding:21px 0;background:none;border:0;border-top:1px solid var(--line);color:var(--muted);cursor:pointer;transition:color .25s ease,padding .35s var(--ease)}
 .prop-list button:last-child{border-bottom:1px solid var(--line)}
 .prop-list button::after{content:"";flex:none;width:14px;height:14px;background:var(--accent);transform:rotate(45deg) scale(0);transition:transform .35s var(--ease)}
 .prop-list button:hover{color:var(--fg)}
 .prop-list button[aria-selected="true"]{color:var(--fg);padding-left:18px}
 .prop-list button[aria-selected="true"]::after{transform:rotate(45deg) scale(1)}
-.prop-view{display:grid;gap:24px}
+.prop-view{display:grid;gap:22px}
 .prop-view .stack{aspect-ratio:16/10}
 .pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .pts li{border-top:3px solid var(--fg);padding-top:12px;font-size:16px;animation:rise .5s ease both}
 .pts li:nth-child(2){animation-delay:.07s}.pts li:nth-child(3){animation-delay:.14s}
 
-/* ---------- a visit, pinned ---------- */
+/* services, pinned media */
 .visit{background:var(--surface);border-block:1px solid var(--line)}
 .visit-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,6vw,88px);align-items:start}
-.visit-media{position:sticky;top:calc(env(safe-area-inset-top,0px) + 11vh)}
-.visit-media .stack{height:min(76vh,660px)}
-.svc{padding-block:clamp(28px,5vw,44px);border-top:1px solid var(--line);display:grid;gap:12px}
-.svc h3{font:800 clamp(34px,4.4vw,58px)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em;color:var(--muted);transition:color .35s ease}
+.visit-media{position:sticky;top:calc(env(safe-area-inset-top,0px) + 96px)}
+.visit-media .stack{height:min(72vh,640px)}
+.svc{padding-block:clamp(26px,4.4vw,42px);border-top:1px solid var(--line);display:grid;gap:12px}
+.svc h3{font:800 clamp(34px,4.3vw,56px)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em;color:var(--muted);transition:color .35s ease}
 .svc p{color:var(--muted);max-width:46ch}
 .svc .n{font:500 12px/1 var(--mono);letter-spacing:.12em;color:var(--turf)}
 .svc.active h3{color:var(--fg)}
 .svc.active .n::after{content:"";display:inline-block;width:36px;height:3px;background:var(--accent);margin-left:12px;vertical-align:middle;animation:grow .5s var(--ease) both;transform-origin:0 50%}
-.svc img{display:none;border-radius:6px;width:100%;aspect-ratio:16/10;object-fit:cover}
+.svc .m{display:none;border-radius:8px;width:100%;aspect-ratio:16/10;object-fit:cover}
 
-/* ---------- seasons ---------- */
+/* promo band with footage */
+.band{position:relative;color:var(--on-dark);background:var(--lawn-rough);overflow:hidden;isolation:isolate;padding-block:clamp(90px,14vw,180px)}
+.band video,.band .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.band::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--shade),var(--shade-soft) 85%)}
+.band .wrap{display:grid;gap:26px;justify-items:start}
+.band h2{font-size:clamp(48px,8.6vw,112px)}
+.band h2 span{display:block}
+.band h2 span:nth-child(2){color:var(--accent)}
+.band p{font-size:19px;max-width:48ch}
+
+/* seasons */
 .year-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:start}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .tabs button{font:700 22px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;padding:12px 20px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--fg);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
@@ -154,7 +198,7 @@ section{padding-block:clamp(64px,9vw,128px)}
 .tasks span{color:var(--muted);font-size:16px}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
-/* ---------- process ---------- */
+/* steps */
 .start{background:var(--fg);color:var(--bg)}
 .start .head .tag{color:var(--accent)}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;counter-reset:s}
@@ -163,22 +207,35 @@ section{padding-block:clamp(64px,9vw,128px)}
 .steps h3{font:700 27px/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .steps p{font-size:16px;opacity:.78}
 
-/* ---------- contact ---------- */
-.contact{position:relative;background:var(--lawn-b);color:var(--on-lawn);overflow:hidden;isolation:isolate}
+/* FAQ */
+.faq-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:start}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:22px;font:700 clamp(22px,2.4vw,28px)/1.15 var(--display);text-transform:uppercase;letter-spacing:.02em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--fg);background:linear-gradient(var(--fg),var(--fg)) center/12px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) center/2px 12px no-repeat;transition:transform .3s var(--ease),background-color .3s}
+details[open] summary::after{transform:rotate(45deg);background-color:var(--accent)}
+details p{padding-bottom:22px;color:var(--muted);max-width:62ch;animation:rise .4s ease both}
+
+/* contact */
+.contact{position:relative;background:var(--lawn-b);color:var(--on-dark);overflow:hidden;isolation:isolate}
 #lawn{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
-.contact::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,var(--scrim-1),var(--scrim-2) 80%)}
+.contact::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,var(--shade),var(--shade-soft) 85%)}
 .contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.contact h2{font-size:clamp(50px,8vw,108px)}
-.contact .intro{display:grid;gap:20px}
+.contact h2{font-size:clamp(50px,7.6vw,100px)}
+.contact .intro{display:grid;gap:22px}
 .contact .intro p{font-size:19px;max-width:44ch}
-.reach{display:grid;gap:14px;margin-top:8px}
-.reach div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.reach{display:grid;gap:12px}
+.reach .blk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--shade);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:14px 16px}
+.reach .ic{width:44px;height:44px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:var(--on-accent)}
+.reach .lbl{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin-bottom:6px;display:block}
 .reach a{text-decoration:none;user-select:all}
-.reach .ph{font:900 clamp(40px,5.4vw,64px)/1 var(--display);letter-spacing:.02em;color:var(--accent)}
-.reach .em{font-size:19px;font-weight:600;overflow-wrap:anywhere}
-.copy{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--on-lawn);background:var(--chip);border:1px solid rgba(255,255,255,.5);border-radius:3px;padding:8px 10px;cursor:pointer}
-.copy:hover{border-color:var(--on-lawn)}
+.reach .ph{font:900 clamp(30px,3.6vw,42px)/1 var(--display);letter-spacing:.02em}
+.reach .em{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.copy{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark);background:transparent;border:1px solid rgba(255,255,255,.5);border-radius:3px;padding:8px 10px;cursor:pointer}
+.copy:hover{border-color:var(--on-dark)}
 form{background:var(--surface);color:var(--fg);padding:clamp(22px,3vw,36px);border-radius:8px;display:grid;gap:16px;box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
+form h3{font:800 30px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 label{display:grid;gap:6px;font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 input,select,textarea{font:400 16px/1.4 var(--body);letter-spacing:0;text-transform:none;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:4px;padding:12px;width:100%;min-width:0}
@@ -186,80 +243,149 @@ input:focus,select:focus,textarea:focus{border-color:var(--turf);outline:none;bo
 textarea{resize:vertical;min-height:88px}
 form .btn{justify-content:center}
 #sent{font-size:15px;color:var(--fg);border-left:3px solid var(--accent);padding-left:12px}
-.plan-note{position:absolute;right:var(--gut-r);bottom:16px;display:flex;gap:10px;align-items:center;background:var(--chip);padding:8px 12px;border-radius:3px}
+.plan-note{position:absolute;right:var(--gut-r);bottom:16px;display:flex;gap:10px;align-items:center;background:var(--shade);padding:8px 12px;border-radius:3px}
 .plan-note b{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25}}
 
-footer{padding-block:36px;color:var(--muted);font-size:14px}
+footer{padding-block:40px;color:var(--muted);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center}
 footer .brand{color:var(--fg);font-size:18px}
 
+/* mobile call bar */
+.callbar{display:none}
+
 .rv.in{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
 
-@media (max-width:980px){.badge{display:none}}
-@media (max-width:900px){
-  .prop-grid,.visit-grid,.year-grid,.contact-grid{grid-template-columns:minmax(0,1fr)}
-  .visit-media{display:none}
-  .svc img{display:block}
-  .svc h3{color:var(--fg)}
-  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:980px){
   .nav ul{display:none}
 }
-@media (max-width:700px){.nav-tel{display:none}}
-@media (max-width:560px){
+@media (max-width:900px){
+  .why-grid,.prop-grid,.visit-grid,.year-grid,.contact-grid,.faq-grid{grid-template-columns:minmax(0,1fr)}
+  .visit-media{display:none}
+  .svc .m{display:block}
+  .svc h3{color:var(--fg)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .topbar .hide-sm,.nav .btn{display:none}
   .steps,.two,.pts{grid-template-columns:minmax(0,1fr)}
-  .hero::after{background:linear-gradient(180deg,var(--scrim-1),rgba(6,26,12,.55))}
-  .hero-img{object-position:58% 50%}
+  .hero::after{background:linear-gradient(180deg,var(--shade),rgba(6,26,12,.55))}
   .tabs button{font-size:19px;padding:10px 14px}
   .brand small{display:none}
-  .plan-note{position:static;margin:20px var(--gut-r) 0 var(--gut-l);width:fit-content}
+  .plan-note{position:static;margin:24px var(--gut-r) 0 var(--gut-l);width:fit-content}
+  .callbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--fg);padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:10px}
+  .callbar a{display:flex;justify-content:center;align-items:center;padding:14px;border-radius:999px;font-weight:600;text-decoration:none}
+  .callbar a:first-child{background:var(--bg);color:var(--fg)}
+  .callbar a:last-child{background:var(--accent);color:var(--on-accent)}
+  footer{padding-bottom:110px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 
-<div class="prog" id="prog" aria-hidden="true"></div>
+<div class="topbar">
+  <div class="wrap">
+    <span>Commercial lawn care &amp; grounds maintenance</span>
+    <span><span class="hide-sm">Call the office: </span><a href="tel:+13614425084">361-442-5084</a></span>
+  </div>
+</div>
 
-<header class="hero" id="top">
-  <img class="hero-img" src="img/hero.jpg" alt="Overhead view of a crew member mowing a striped lawn beside a stone path">
+<div class="nav-shell" id="navshell">
   <nav class="nav wrap" aria-label="Main">
     <a class="brand" href="#top">
       <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 25c5-9 9-12 12-12s7 3 12 12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 28l4-9m3 9V17m7 11l-4-9" fill="none" stroke="#f36f1c" stroke-width="2.4" stroke-linecap="round"/></svg>
       <span>Western Meadow<small>Landscaping</small></span>
     </a>
     <ul>
+      <li><a href="#why">Why us</a></li>
       <li><a href="#properties">Properties</a></li>
       <li><a href="#services">Services</a></li>
-      <li><a href="#year">The year</a></li>
-      <li><a href="#start">Getting started</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
     </ul>
-    <div class="nav-end">
-      <a class="nav-tel" href="tel:+13614425084">361-442-5084</a>
-      <a class="btn btn-go" href="#contact">Request a site walk</a>
-    </div>
+    <a class="btn btn-go" href="#contact">Get an estimate</a>
   </nav>
+</div>
+
+<header class="hero" id="top">
+  <img class="poster" src="img/hero.jpg" alt="">
+  <video id="hero-vid" src="video/hero.mp4" poster="img/hero.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
   <div class="wrap">
     <div class="hero-body">
-      <p class="tag">Commercial grounds care</p>
-      <h1><span><i>Grounds</i></span><span><i>that mean</i></span><span><i>business.</i></span></h1>
-      <p class="lede">Western Meadow Landscaping keeps office parks, retail centers, HOAs and industrial sites cut, edged and ready for customers. One crew, one schedule, one point of contact.</p>
+      <p class="tag">Grounds care for business properties</p>
+      <h1><span><i>Your grounds</i></span><span><i>are your</i></span><span><i>first impression.</i></span></h1>
+      <p class="lede">Picking a grounds crew shouldn’t be a gamble. Western Meadow gives office parks, retail centers, HOAs and industrial sites a set crew, a set day, and a written plan you can hold us to.</p>
       <div class="cta-row">
-        <a class="btn btn-go" href="#contact">Request a site walk
+        <a class="btn btn-go" href="#contact">Get an estimate
           <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h15M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-        <a class="btn btn-line" href="#properties">Find your property type</a>
+        <a class="btn btn-line" href="tel:+13614425084">Call 361-442-5084</a>
       </div>
+      <ul class="proof">
+        <li>Free site walk</li><li>Written scope</li><li>One monthly price</li>
+      </ul>
     </div>
   </div>
-  <a class="badge" href="#contact" aria-label="Request a free site walk">
-    <svg class="ring" viewBox="0 0 168 168" aria-hidden="true"><defs><path id="circ" d="M84 84m-64 0a64 64 0 1 1 128 0a64 64 0 1 1-128 0"/></defs><text><textPath href="#circ">Free site walk · Business properties · </textPath></text></svg>
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M8 26L26 8M12 8h14v14" fill="none" stroke="currentColor" stroke-width="3"/></svg>
-  </a>
 </header>
 
 <div class="strip" aria-hidden="true"><div id="marq"></div></div>
 
 <main>
+<section id="why">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="tag">Why Western Meadow</p>
+      <h2>Professional care should feel predictable</h2>
+      <p>You should know the plan, when the crew is coming, and who to call. Here is what that looks like on your property.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card rv">
+        <h3>Your property gets</h3>
+        <ul class="ticks">
+          <li>A written scope listing every task and how often it happens</li>
+          <li>The same crew on the same day, so they learn the site</li>
+          <li>Clean edges, cleared walks and blown-off entrances on every visit</li>
+          <li>A twelve-month calendar planned before the first cut</li>
+        </ul>
+      </div>
+      <div class="why-card rv">
+        <h3>Your manager gets</h3>
+        <ul class="ticks">
+          <li>One monthly price that’s easy to budget and approve</li>
+          <li>A short report after each visit, including anything we spotted</li>
+          <li>Visits timed around business hours and deliveries</li>
+          <li>One number to call: 361-442-5084</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why-foot rv"><span>A plan gives you consistency.</span><span>A crew that answers gives you accountability.</span></p>
+  </div>
+</section>
+
+<section class="compare" id="compare">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="tag">Western Meadow vs the lowest bid</p>
+      <h2>You shouldn’t have to chase your grounds crew</h2>
+      <p>The cheapest quote often costs more in follow-up calls, missed visits and a site that looks tired. Here’s the difference.</p>
+    </div>
+    <div class="tbl-wrap rv">
+      <table>
+        <thead><tr><th scope="col">What matters</th><th scope="col">The lowest bid</th><th scope="col" class="us">Western Meadow</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">What you’re paying for</th><td class="low"><span class="mk no" aria-label="No"></span>A number on a page, scope unclear</td><td class="us"><span class="mk yes" aria-label="Yes"></span>A written scope with every task and frequency</td></tr>
+          <tr><th scope="row">When the crew shows up</th><td class="low"><span class="mk no" aria-label="No"></span>Whenever the route allows</td><td class="us"><span class="mk yes" aria-label="Yes"></span>A set service day around your business hours</td></tr>
+          <tr><th scope="row">Who does the work</th><td class="low"><span class="mk no" aria-label="No"></span>Whoever is free that week</td><td class="us"><span class="mk yes" aria-label="Yes"></span>The same crew, who know your site</td></tr>
+          <tr><th scope="row">Knowing it got done</th><td class="low"><span class="mk no" aria-label="No"></span>You drive by to check</td><td class="us"><span class="mk yes" aria-label="Yes"></span>A visit report after every service</td></tr>
+          <tr><th scope="row">The whole year</th><td class="low"><span class="mk no" aria-label="No"></span>Mowing only, extras billed as they come</td><td class="us"><span class="mk yes" aria-label="Yes"></span>A 12-month plan and one monthly price</td></tr>
+          <tr><th scope="row">Reaching someone</th><td class="low"><span class="mk no" aria-label="No"></span>Voicemail and callbacks</td><td class="us"><span class="mk yes" aria-label="Yes"></span>Call 361-442-5084 or email westernmeadow@gmail.com</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="badges rv"><li>Commercial focus</li><li>Set crews</li><li>Written scopes</li><li>Visit reports</li></ul>
+  </div>
+</section>
+
 <section id="properties">
   <div class="wrap">
     <div class="head rv">
@@ -286,12 +412,25 @@ footer .brand{color:var(--fg);font-size:18px}
         <h2>Everything outside your front door</h2>
         <p>Tenants and customers judge a property before they reach the lobby. We take care of every square foot they pass on the way in.</p>
       </div>
-      <article class="svc" data-img="img/cut.jpg"><span class="n">MOWING</span><img src="img/cut.jpg" alt="Commercial walk-behind mower throwing clippings" loading="lazy"><h3>Mowing that leaves stripes</h3><p>Commercial mowers, sharp blades and a set cut height. Clippings are blown clear of walks and entrances before the crew leaves.</p></article>
-      <article class="svc" data-img="img/edge.jpg"><span class="n">EDGING</span><img src="img/edge.jpg" alt="Crisp lawn edge along a sidewalk" loading="lazy"><h3>Edges you could rule a line by</h3><p>Every walk, curb and bed line is cut clean on each visit. It is the detail people notice without knowing why.</p></article>
-      <article class="svc" data-img="img/beds.jpg"><span class="n">BEDS &amp; COLOR</span><img src="img/beds.jpg" alt="Entry planting bed with seasonal flowers" loading="lazy"><h3>Entries that get noticed</h3><p>Weeded beds, fresh mulch and seasonal flowers at signs and front doors, where people look first.</p></article>
-      <article class="svc" data-img="img/trees.jpg"><span class="n">TREES &amp; PLANTING</span><img src="img/trees.jpg" alt="Row of newly planted palms and trees in mulched rings" loading="lazy"><h3>Planting and tree care</h3><p>New trees, palms and shrubs installed and mulched, then pruned for shape, sightlines and clearance over walks and drives.</p></article>
-      <article class="svc" data-img="img/water.jpg"><span class="n">IRRIGATION</span><img src="img/water.jpg" alt="Sprinklers running on a lawn at sunrise" loading="lazy"><h3>Water where it belongs</h3><p>Start-up, zone-by-zone checks and repairs. Water goes on the turf and stays off the parking lot.</p></article>
-      <article class="svc" data-img="img/crew.jpg"><span class="n">CLEANUPS</span><img src="img/crew.jpg" alt="Crew member mowing beside a stone building" loading="lazy"><h3>Tidy between seasons</h3><p>Leaves, storm debris and litter cleared from turf, beds and parking islands, so the site looks cared for all year.</p></article>
+      <article class="svc" data-src="video/cut.mp4" data-poster="img/cut.jpg"><span class="n">MOWING</span><video class="m" src="video/cut.mp4" poster="img/cut.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><h3>Mowing that leaves stripes</h3><p>Commercial mowers, sharp blades and a set cut height. Clippings are blown clear of walks and entrances before the crew leaves.</p></article>
+      <article class="svc" data-src="img/edge.jpg"><span class="n">EDGING</span><img class="m" src="img/edge.jpg" alt="Crisp lawn edge along a sidewalk" loading="lazy"><h3>Edges you could rule a line by</h3><p>Every walk, curb and bed line is cut clean on each visit. It is the detail people notice without knowing why.</p></article>
+      <article class="svc" data-src="img/beds.jpg"><span class="n">BEDS &amp; COLOR</span><img class="m" src="img/beds.jpg" alt="Entry planting bed with seasonal flowers" loading="lazy"><h3>Entries that get noticed</h3><p>Weeded beds, fresh mulch and seasonal flowers at signs and front doors, where people look first.</p></article>
+      <article class="svc" data-src="video/trees.mp4" data-poster="img/trees.jpg"><span class="n">TREES &amp; PLANTING</span><video class="m" src="video/trees.mp4" poster="img/trees.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><h3>Planting and tree care</h3><p>New trees, palms and shrubs installed and mulched, then pruned for shape, sightlines and clearance over walks and drives.</p></article>
+      <article class="svc" data-src="img/water.jpg"><span class="n">IRRIGATION</span><img class="m" src="img/water.jpg" alt="Sprinklers running on a lawn at sunrise" loading="lazy"><h3>Water where it belongs</h3><p>Start-up, zone-by-zone checks and repairs. Water goes on the turf and stays off the parking lot.</p></article>
+      <article class="svc" data-src="video/crew.mp4" data-poster="img/crew.jpg"><span class="n">CLEANUPS</span><video class="m" src="video/crew.mp4" poster="img/crew.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><h3>Tidy between seasons</h3><p>Leaves, storm debris and litter cleared from turf, beds and parking islands, so the site looks cared for all year.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-label="One crew, one schedule, one call">
+  <img class="poster" src="img/crew.jpg" alt="">
+  <video src="video/crew.mp4" poster="img/crew.jpg" muted loop playsinline preload="none" aria-hidden="true" data-lazy></video>
+  <div class="wrap">
+    <h2 class="rv"><span>One crew.</span><span>One schedule.</span><span>One call.</span></h2>
+    <p class="rv">Call the office or send a request online, and we’ll set up a walk-through of your property.</p>
+    <div class="cta-row rv">
+      <a class="btn btn-go" href="#contact">Get an estimate</a>
+      <a class="btn btn-line" href="tel:+13614425084">361-442-5084</a>
     </div>
   </div>
 </section>
@@ -301,7 +440,7 @@ footer .brand{color:var(--fg);font-size:18px}
     <div class="head rv" style="margin-bottom:0">
       <p class="tag">Maintenance calendar</p>
       <h2>Twelve months, planned ahead</h2>
-      <p>Grounds care is a calendar. You see the whole year before the first visit, so nothing on your property or your budget is a surprise. Pick a season.</p>
+      <p>You see the whole year before the first visit, so nothing on your property or your budget is a surprise. Pick a season.</p>
     </div>
     <div class="rv">
       <div class="tabs" role="tablist" aria-label="Season" id="tabs"></div>
@@ -326,32 +465,50 @@ footer .brand{color:var(--fg);font-size:18px}
   </div>
 </section>
 
+<section id="faq">
+  <div class="wrap faq-grid">
+    <div class="head rv" style="margin-bottom:0">
+      <p class="tag">Questions</p>
+      <h2>What property managers ask us</h2>
+    </div>
+    <div class="rv">
+      <details open><summary>How is pricing set?</summary><p>After a free site walk, we measure the turf and beds and write up a scope. You get one monthly price that covers everything in it, so the cost is the same every month and easy to budget.</p></details>
+      <details><summary>Do you only work with businesses?</summary><p>Our focus is business properties: office parks, retail centers, HOAs and multifamily communities, industrial sites and campuses. If you’re not sure your property fits, call and ask.</p></details>
+      <details><summary>Will the crew work around our hours?</summary><p>Yes. Your service day and time are set around when tenants, customers and deliveries are on site, and the crew clears walks and entrances before leaving.</p></details>
+      <details><summary>How will I know the work was done?</summary><p>After each visit you get a short report covering what was done and anything we noticed that needs attention, like irrigation leaks, damaged turf or a tree limb over a walkway.</p></details>
+      <details><summary>Can you take over mid-season?</summary><p>Yes. We walk the site, note what needs catching up, and fold that into the first month’s scope so you know exactly what to expect.</p></details>
+    </div>
+  </div>
+</section>
+
 <section class="contact" id="contact">
   <canvas id="lawn" aria-hidden="true"></canvas>
   <div class="wrap contact-grid">
     <div class="intro rv">
-      <p class="tag">Free for business properties</p>
+      <p class="tag">Contact us</p>
       <h2>Let’s walk your property</h2>
-      <p>Tell us about the site. We’ll set up a walk-through and follow with a written scope and price. Or call or email us directly.</p>
+      <p>Tell us about the site. We’ll set up a walk-through and follow with a written scope and price.</p>
       <div class="reach">
-        <div><a class="ph" href="tel:+13614425084">361-442-5084</a><button class="copy" type="button" id="copy-ph" data-copy="361-442-5084">Copy</button></div>
-        <div><a class="em" href="mailto:westernmeadow@gmail.com">westernmeadow@gmail.com</a><button class="copy" type="button" id="copy-em" data-copy="westernmeadow@gmail.com">Copy</button></div>
+        <div class="blk"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M6 2l2.5 4-2 1.5a10 10 0 005.9 5.9L14 11.5l4 2.5-1.2 3.4C10 17.5 2.5 10 2.6 3.2z" fill="currentColor"/></svg></span><div><span class="lbl">Call</span><a class="ph" href="tel:+13614425084">361-442-5084</a></div><button class="copy" type="button" id="copy-ph" data-copy="361-442-5084">Copy</button></div>
+        <div class="blk"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M2 4h16v12H2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 5l7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div><span class="lbl">Email</span><a class="em" href="mailto:westernmeadow@gmail.com">westernmeadow@gmail.com</a></div><button class="copy" type="button" id="copy-em" data-copy="westernmeadow@gmail.com">Copy</button></div>
       </div>
     </div>
     <form id="walk" class="rv" name="site-walk" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
       <input type="hidden" name="form-name" value="site-walk">
       <p hidden><label for="f-web">Leave this empty<input id="f-web" name="website" tabindex="-1" autocomplete="off"></label></p>
+      <h3>Get an estimate</h3>
       <div class="two">
         <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" required></label>
         <label for="f-co">Company<input id="f-co" name="company" autocomplete="organization"></label>
       </div>
       <div class="two">
         <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
-        <label for="f-type">Property type
-          <select id="f-type" name="type"><option>Office park</option><option>Retail center</option><option>HOA / multifamily</option><option>Industrial site</option><option>Medical or school campus</option><option>Other</option></select></label>
+        <label for="f-phone">Phone<input id="f-phone" name="phone" type="tel" autocomplete="tel"></label>
       </div>
+      <label for="f-type">Property type
+        <select id="f-type" name="type"><option>Office park</option><option>Retail center</option><option>HOA / multifamily</option><option>Industrial site</option><option>Medical or school campus</option><option>Other</option></select></label>
       <label for="f-notes">About the property<textarea id="f-notes" name="notes" placeholder="Address, rough size, what’s bothering you about it today"></textarea></label>
-      <button class="btn btn-go" type="submit">Request a site walk</button>
+      <button class="btn btn-go" type="submit">Request my site walk</button>
       <p id="sent" role="status" hidden></p>
     </form>
   </div>
@@ -367,47 +524,65 @@ footer .brand{color:var(--fg);font-size:18px}
   </div>
 </footer>
 
+<nav class="callbar" aria-label="Quick contact"><a href="tel:+13614425084">Call now</a><a href="#contact">Get an estimate</a></nav>
+
 <script>
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function(id){return document.getElementById(id);};
   $('yr').textContent = new Date().getFullYear();
 
-  /* scroll progress */
-  var prog = $('prog');
-  function onScroll(){var d=document.documentElement,m=d.scrollHeight-innerHeight;prog.style.transform='scaleX('+(m>0?Math.min(1,scrollY/m):0)+')';}
-  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  /* nav shadow once scrolled */
+  var shell=$('navshell');
+  addEventListener('scroll',function(){shell.classList.toggle('lift',scrollY>40);},{passive:true});
+
+  /* videos: play only while on screen, never with reduced motion */
+  function play(v){ if(reduce) return; if(v.preload==='none') v.preload='auto'; var p=v.play(); if(p&&p.catch)p.catch(function(){}); }
+  var hv=$('hero-vid');
+  if(reduce){hv.removeAttribute('autoplay');hv.pause();}
+  if('IntersectionObserver' in window){
+    var vo=new IntersectionObserver(function(es){es.forEach(function(e){ if(e.isIntersecting) play(e.target); else e.target.pause(); });},{threshold:.2});
+    [].forEach.call(document.querySelectorAll('.hero video,.band video,.svc video'),function(v){vo.observe(v);});
+  }
 
   /* marquee */
-  var kinds = ['Office parks','Retail centers','HOA communities','Industrial sites','Medical campuses','Multifamily','Schools','Corporate campuses'];
-  var m = kinds.map(function(k){return '<span>'+k+'</span>';}).join('');
-  $('marq').innerHTML = m + m;
+  var kinds=['Office parks','Retail centers','HOA communities','Industrial sites','Medical campuses','Multifamily','Schools','Corporate campuses'];
+  var m=kinds.map(function(k){return '<span>'+k+'</span>';}).join('');
+  $('marq').innerHTML=m+m;
 
-  /* image stack: the new image wipes in behind an orange cut line */
+  /* media stack: the new image or clip wipes in behind an orange cut line */
   function Stack(el,items){
-    var cur=0,imgs=items.map(function(it,i){
-      var im=new Image();im.src=it[0];im.alt=it[1]||'';if(i===0)im.className='on';el.appendChild(im);return im;});
+    var cur=0,els=items.map(function(it,i){
+      var n;
+      if(/\.mp4$/.test(it.src)){n=document.createElement('video');n.muted=true;n.loop=true;n.playsInline=true;n.setAttribute('playsinline','');n.preload='none';n.poster=it.poster;n.src=it.src;}
+      else{n=new Image();n.src=it.src;n.alt=it.alt||'';}
+      if(i===0){n.className='on';}
+      el.appendChild(n);return n;});
+    function run(n){ el.style.background=n.tagName==='VIDEO'?'url('+n.poster+') center/cover':''; if(n.tagName==='VIDEO') play(n); }
+    run(els[0]);
     return function(i){
       if(i===cur)return;
-      imgs.forEach(function(im){im.classList.remove('was');});
-      imgs[cur].classList.remove('on');imgs[cur].classList.add('was');imgs[i].classList.add('on');cur=i;
+      els.forEach(function(n){n.classList.remove('was');});
+      els[cur].classList.remove('on');els[cur].classList.add('was');
+      var prev=els[cur];setTimeout(function(){if(prev.tagName==='VIDEO'&&!prev.classList.contains('on'))prev.pause();},900);
+      els[i].classList.add('on');run(els[i]);cur=i;
       el.classList.remove('cut');void el.offsetWidth;el.classList.add('cut');
     };
   }
 
   /* property types */
-  var props = [
-    {name:'Office parks', cap:'Office & corporate', img:'img/aerial.jpg', alt:'Office building with a striped lawn and live oaks', pts:[
+  var props=[
+    {name:'Office parks',cap:'Office & corporate',src:'img/aerial.jpg',alt:'Office building with a striped lawn and live oaks',pts:[
       'Entries, signage and walks get first attention on every visit.','Mowing timed before the workday starts or after it ends.','Seasonal color at monument signs and front doors.']},
-    {name:'Retail centers', cap:'Retail', img:'img/edge.jpg', alt:'Clean lawn edge along a retail center sidewalk', pts:[
+    {name:'Retail centers',cap:'Retail',src:'img/edge.jpg',alt:'Clean lawn edge along a retail center sidewalk',pts:[
       'Litter and debris cleared from turf, beds and parking islands.','Crews stay out of the way during peak shopping hours.','Curb lines and islands kept sharp, where shoppers park.']},
-    {name:'HOAs & multifamily', cap:'Communities', img:'img/crew.jpg', alt:'Crew member mowing beside a stone building', pts:[
+    {name:'HOAs & multifamily',cap:'Communities',src:'img/crew.jpg',alt:'Crew member mowing beside a stone building',pts:[
       'Common areas, entries and amenity lawns on one schedule.','A clear scope your board can read and approve.','Tree and palm planting for new phases and replacements.']},
-    {name:'Industrial sites', cap:'Industrial & logistics', img:'img/water.jpg', alt:'Wide commercial lawn with irrigation running', pts:[
+    {name:'Industrial sites',cap:'Industrial & logistics',src:'img/water.jpg',alt:'Wide commercial lawn with irrigation running',pts:[
       'Wide-area mowing along frontage, fence lines and basins.','Clear sightlines at drives and truck entrances.','Irrigation kept efficient across large zones.']}
   ];
   var plist=$('prop-list'),ppts=$('prop-pts'),pcap=$('prop-cap');
-  var pshow=Stack($('prop-stack'),props.map(function(p){return [p.img,p.alt];}));
+  var pshow=Stack($('prop-stack'),props);
   function pickProp(i){
     [].forEach.call(plist.children,function(b,j){b.setAttribute('aria-selected',j===i);});
     pshow(i);pcap.textContent=props[i].cap;
@@ -420,34 +595,38 @@ footer .brand{color:var(--fg);font-size:18px}
   });
   pickProp(0);
 
-  /* services: pinned image follows the service being read */
+  /* services: pinned media follows the service being read (desktop) */
   var svcs=[].slice.call(document.querySelectorAll('.svc'));
-  var sshow=Stack($('svc-stack'),svcs.map(function(s){return [s.dataset.img,''];}));
-  function setSvc(i){svcs.forEach(function(s,j){s.classList.toggle('active',j===i);});sshow(i);}
-  setSvc(0);svcs[0].classList.add('active');
+  var wide=matchMedia('(min-width: 901px)');
+  var sshow=null;
+  if(wide.matches){
+    sshow=Stack($('svc-stack'),svcs.map(function(s){return {src:s.dataset.src,poster:s.dataset.poster};}));
+  }
+  function setSvc(i){svcs.forEach(function(s,j){s.classList.toggle('active',j===i);});if(sshow)sshow(i);}
+  svcs[0].classList.add('active');
   if('IntersectionObserver' in window){
     var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)setSvc(svcs.indexOf(e.target));});},{rootMargin:'-45% 0px -45% 0px'});
     svcs.forEach(function(s){so.observe(s);});
   }
 
   /* seasons */
-  var seasons = [
-    {name:'Spring', months:[2,3,4], tasks:[
+  var seasons=[
+    {name:'Spring',months:[2,3,4],tasks:[
       ['Aeration and overseeding','Open up compacted turf and fill in thin areas before the heat.'],
       ['Pre-emergent weed control','Stop crabgrass and broadleaf weeds before they sprout.'],
       ['Irrigation start-up','Pressurize the system, check every zone and fix winter damage.'],
       ['Mulch and bed edging','Fresh mulch and a clean cut edge on every planting bed.']]},
-    {name:'Summer', months:[5,6,7], tasks:[
+    {name:'Summer',months:[5,6,7],tasks:[
       ['Weekly mowing','Cut at 3 to 3.5 inches, alternating stripe direction each visit.'],
       ['Irrigation adjustments','Run times tuned zone by zone as the weather changes.'],
       ['Seasonal color','Summer flowers at entries and monument signs.'],
       ['Spot treatments','Weeds and pests handled as they appear.']]},
-    {name:'Fall', months:[8,9,10], tasks:[
+    {name:'Fall',months:[8,9,10],tasks:[
       ['Leaf removal','Lawns, beds, walks and parking islands cleared on a set rotation.'],
       ['Fall fertilization','Feeding roots now for a faster green-up next spring.'],
       ['Shrub pruning','Shape and clearance work once growth slows.'],
       ['Irrigation check','Run times cut back and the system inspected as the weather cools.']]},
-    {name:'Winter', months:[11,0,1], tasks:[
+    {name:'Winter',months:[11,0,1],tasks:[
       ['Dormant pruning','Structural cuts on trees and shrubs while they rest.'],
       ['Site inspections','Regular walk-throughs for litter, storm debris and damage.'],
       ['Bed and hardscape upkeep','Winter weeds pulled, walks and curbs kept tidy.'],
@@ -469,7 +648,7 @@ footer .brand{color:var(--fg);font-size:18px}
   seasons.forEach(function(s,i){if(s.months.indexOf(mo)>-1)cur=i;});
   pick(cur);
 
-  /* form: nothing is transmitted yet */
+  /* form: posts to Netlify Forms when hosted there */
   var form=$('walk'),sent=$('sent');
   form.addEventListener('submit',function(e){
     e.preventDefault();
@@ -486,8 +665,9 @@ footer .brand{color:var(--fg);font-size:18px}
   });
   [].forEach.call(document.querySelectorAll('.copy'),function(b){
     b.addEventListener('click',function(){
+      var target=b.parentNode.querySelector('a');
       var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1600);};
-      var sel=function(){var r=document.createRange();r.selectNodeContents(b.previousElementSibling);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected';};
+      var sel=function(){var r=document.createRange();r.selectNodeContents(target);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected';};
       try{navigator.clipboard.writeText(b.dataset.copy).then(done,sel);}catch(e){sel();}
     });
   });
@@ -512,12 +692,12 @@ footer .brand{color:var(--fg);font-size:18px}
     }
     return cx.createPattern(c,'repeat');
   }
-  function build(){pat.a=tex(css('--lawn-a'));pat.b=tex(css('--lawn-b'));pat.r=tex(css('--lawn-rough'),true);if(!running&&W)draw(0);}
+  function build(){pat.a=tex(css('--lawn-a'));pat.b=tex(css('--lawn-b'));pat.r=tex(css('--lawn-rough'),true);if(!running&&W)draw();}
   function size(){
     var r=host.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
     W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
     rows=Math.max(6,Math.round(H/70));rowH=H/rows;if(p>rows)p=rows;
-    if(!running)draw(0);
+    if(!running)draw();
   }
   function pos(){
     var r=Math.min(Math.floor(p),rows-1),f=Math.min(p-r,1),dir=r%2?-1:1,pad=rowH;
@@ -544,10 +724,10 @@ footer .brand{color:var(--fg);font-size:18px}
       cx.save();cx.translate(m.x,m.y);cx.scale(m.dir*s,s);
       cx.fillStyle='rgba(0,0,0,.28)';rr(-20,-22,50,52,8);
       cx.fillStyle='#111';rr(-18,-27,12,8,3);rr(-18,19,12,8,3);rr(16,-27,10,7,3);rr(16,20,10,7,3);
-      cx.fillStyle=css('--accent');rr(-16,-24,44,48,7);          /* deck */
-      cx.fillStyle='#1c1f1a';rr(-6,-11,22,22,5);                 /* engine */
+      cx.fillStyle=css('--accent');rr(-16,-24,44,48,7);
+      cx.fillStyle='#1c1f1a';rr(-6,-11,22,22,5);
       cx.strokeStyle=css('--accent');cx.lineWidth=3;cx.beginPath();cx.moveTo(-16,-14);cx.lineTo(-50,-14);cx.moveTo(-16,14);cx.lineTo(-50,14);cx.stroke();
-      cx.fillStyle='#1c1f1a';rr(-56,-19,8,38,3);                 /* handle bar */
+      cx.fillStyle='#1c1f1a';rr(-56,-19,8,38,3);
       cx.restore();
     }
   }
